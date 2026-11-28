@@ -1,7 +1,7 @@
 """Generates /for-organizations/ and /for-business/ landing pages (bilingual EN/UK)."""
 import os,html,json
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(ROOT)
-def L(en,uk): return f'<span data-l="en">{en}</span><span data-l="uk">{uk}</span>'
+def L(en,uk): return f'\ue000{en}\ue001{uk}\ue002'
 EYE='<svg viewBox="0 0 150 150" width="34" height="34"><path d="M10 75 Q75 -29 140 75 Q75 179 10 75 Z" fill="none" stroke="currentColor" stroke-width="13" stroke-linejoin="round"/><circle cx="80" cy="75" r="24" fill="#ff4b2b"/></svg>'
 CSS='''
 :root{--bg:#0c0c0d;--bg2:#151517;--ink:#efebe4;--mute:#8f8b84;--line:rgba(239,235,228,.14);--accent:#ff4b2b;--disp:"Unbounded",system-ui,sans-serif;--body:"Geologica",system-ui,sans-serif;--mono:"Martian Mono",ui-monospace,monospace}
@@ -12,7 +12,7 @@ a{color:inherit;text-decoration:none}html[lang=en] [data-l=uk],html[lang=uk] [da
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:22px;height:72px}.brand{display:flex;align-items:center;gap:10px;font:600 15px var(--disp);letter-spacing:-.03em}
 header nav{margin-left:auto;display:flex;gap:22px;font-size:.95rem}header nav a{color:var(--mute)}header nav a:hover,header nav a.on{color:var(--ink)}
-.lang{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.lang button{background:none;border:0;color:var(--mute);font:400 .7rem var(--mono);padding:8px 12px;cursor:pointer}.lang button.on{background:var(--ink);color:var(--bg)}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.lang a,.lang button{background:none;border:0;color:var(--mute);font:400 .7rem var(--mono);padding:8px 12px;cursor:pointer}.lang a.on,.lang button.on{background:var(--ink);color:var(--bg)}
 .btn{display:inline-flex;align-items:center;gap:.7rem;border-radius:99px;padding:1rem 1.6rem;font:500 1rem var(--body);border:1px solid var(--line);transition:background .3s,color .3s}.btn.a{background:var(--accent);border-color:var(--accent);color:#140705}.btn:hover{background:var(--ink);color:var(--bg)}
 .hero{padding:clamp(70px,10vw,140px) 0 clamp(50px,7vw,90px)}.hero h1{font:400 clamp(2.6rem,6.6vw,6.2rem)/.95 var(--disp);letter-spacing:-.065em;max-width:15ch;margin:1.6rem 0 2rem}.hero h1 em{font-style:normal;color:var(--accent)}
 .hero p{font-size:clamp(1.05rem,1.4vw,1.3rem);color:var(--mute);max-width:52ch}.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:2.4rem}
@@ -35,20 +35,22 @@ footer{border-top:1px solid var(--line);padding:2rem 0;color:var(--mute)}footer 
 @media(max-width:640px){.grid,.list,.cases,.res,.price,.steps{grid-template-columns:1fr}.card{min-height:0}}
 '''
 def head(title,desc,slug,og):
-    t=html.escape(title);d=html.escape(desc)
-    return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{t}</title><meta name="description" content="{d}"><link rel="canonical" href="https://okstudio.com.ua/{slug}/">
-<meta property="og:type" content="website"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="https://okstudio.com.ua/{slug}/"><meta property="og:image" content="https://okstudio.com.ua/assets/og/{og}.jpg"><meta name="twitter:card" content="summary_large_image">
+    t=L(html.escape(title[0]),html.escape(title[1]));d=L(html.escape(desc[0]),html.escape(desc[1]))
+    return f'''<!DOCTYPE html><html lang=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>window.PAGE_LANG=''</script>
+<title>{t}</title><meta name="description" content="{d}"><link rel="canonical" href="https://okstudio.com.ua/{slug}/">
+<link rel="alternate" hreflang="en" href="https://okstudio.com.ua/{slug}/"><link rel="alternate" hreflang="uk" href="https://okstudio.com.ua/ua/{slug}/"><link rel="alternate" hreflang="x-default" href="https://okstudio.com.ua/{slug}/">
+<meta property="og:type" content="website"><meta property="og:locale" content="{L("en_US","uk_UA")}"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="https://okstudio.com.ua/{slug}/"><meta property="og:image" content="https://okstudio.com.ua/assets/og/{og}.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/og/favicon.svg" type="image/svg+xml">
-<script>try{{if(localStorage.getItem('ok-theme')==='light')document.documentElement.setAttribute('data-theme','light');var l=localStorage.getItem('ok-lang')||((navigator.language||'en').toLowerCase().match(/^(uk|ru)/)?'uk':'en');document.documentElement.lang=l}}catch(e){{}}</script>
-<script>window.GA_ID='';window.track=function(){{}};if(window.GA_ID){{var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){{dataLayer.push(arguments)}};gtag('js',new Date());gtag('config',GA_ID)}}</script>
+<script>try{{if(localStorage.getItem('ok-theme')==='light')document.documentElement.setAttribute('data-theme','light');if(/(^|\\.)okstudio\\.com\\.ua$/.test(location.hostname)&&!/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)&&!localStorage.getItem('ok-lang')){{var s=/^(uk|ru)/i.test(navigator.language||'')?'uk':'en';localStorage.setItem('ok-lang',s);if(PAGE_LANG==='en'&&s==='uk')location.replace('/ua'+location.pathname+location.hash)}}}}catch(e){{}}</script>
+<script>window.GA_ID='';window.track=function(){{}};if(window.GA_ID){{var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){{dataLayer.push(arguments)}};gtag('js',new Date());gtag('config',GA_ID);window.track=function(e,p){{gtag('event',e,p||{{}})}}}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Geologica:wght@300;400;500&family=Martian+Mono:wght@400&display=swap" rel="stylesheet"><style>{CSS}</style></head><body>'''
 def hdr(on):
     return f'''<header><div class="wrap"><a class="brand" href="/">{EYE}OK Studio</a><nav><a href="/#work">{L("Work","Роботи")}</a><a href="/for-organizations/" class="{"on" if on=="o" else ""}">{L("For organisations","Для організацій")}</a><a href="/for-business/" class="{"on" if on=="b" else ""}">{L("For business","Для бізнесу")}</a><a href="/#pricing">{L("Prices","Ціни")}</a></nav>
-<div class="lang"><button data-set="en">EN</button><button data-set="uk">UA</button></div><a class="btn a" href="/#contact" style="padding:.7rem 1.2rem">{L("Discuss a project","Обговорити проєкт")}</a></div></header>'''
+<div class="lang"><a data-set="en" href="//" class="">EN</a><a data-set="uk" href="/ua//" class="">UA</a></div><a class="btn a" href="/#contact" style="padding:.7rem 1.2rem">{L("Discuss a project","Обговорити проєкт")}</a></div></header>'''
 FOOT=f'''<footer><div class="wrap mono"><span>© OK Studio 2026 · USA / Ukraine</span><a href="/for-organizations/">{L("For organisations","Для організацій")}</a><a href="/for-business/">{L("For business","Для бізнесу")}</a><a href="https://www.instagram.com/okstudio.com.ua/" target="_blank" rel="noopener">Instagram ↗</a></div></footer>
-<script>document.querySelectorAll('[data-set]').forEach(function(b){{b.classList.toggle('on',b.dataset.set===document.documentElement.lang);b.onclick=function(){{document.documentElement.lang=b.dataset.set;try{{localStorage.setItem('ok-lang',b.dataset.set)}}catch(e){{}}document.querySelectorAll('[data-set]').forEach(function(x){{x.classList.toggle('on',x===b)}})}}}});
+<script>document.querySelectorAll('[data-set]').forEach(function(b){{b.onclick=function(){{try{{localStorage.setItem('ok-lang',b.dataset.set)}}catch(e){{}}location.href=b.getAttribute('href')+location.hash;return false}}}});
 document.querySelectorAll('a[href="/#contact"]').forEach(function(a){{a.addEventListener('click',function(){{track('cta_contact',{{page:location.pathname}})}})}});</script></body></html>'''
 def cards(items): return '<div class="grid">'+''.join(f'<div class="card"><span class="k">{k}</span><h3>{h}</h3><p>{p}</p><span class="mono">{m}</span></div>' for k,h,p,m in items)+'</div>'
 def lst(items): return '<div class="list">'+''.join(f'<div class="li"><i>{i+1:02d}</i><div><b>{h}</b><span>{p}</span></div></div>' for i,(h,p) in enumerate(items))+'</div>'
@@ -57,11 +59,11 @@ def sec(h,p,body,id=''): return f'<section class="s" id="{id}"><div class="wrap"
 TITLES={}
 for line in open('/tmp/P.json'): pass
 P={p['id']:p for p in json.load(open('/tmp/P.json'))}
-def cases(ids): return '<div class="cases">'+''.join(f'<a class="case" href="/work/{i}/"><img src="/{P[i]["img"] or P[i]["poster"]}" alt="{html.escape(P[i]["title"]["en"])}" loading="lazy"><div><b>{L(html.escape(P[i]["title"]["en"]),html.escape(P[i]["title"]["uk"]))}</b><span>{html.escape(P[i]["short"]["en"])}</span></div></a>' for i in ids)+'</div>'
+def cases(ids): return '<div class="cases">'+''.join(f'<a class="case" href="/work/{i}/"><img src="/{P[i]["img"] or P[i]["poster"]}" alt="{html.escape(P[i]["title"]["en"])}" loading="lazy"><div><b>{L(html.escape(P[i]["title"]["en"]),html.escape(P[i]["title"]["uk"]))}</b><span>{L(html.escape(P[i]["short"]["en"]),html.escape(P[i]["short"]["uk"]))}</span></div></a>' for i in ids)+'</div>'
 def logos(ns): return '<div class="logos">'+''.join(f'<img src="/assets/partners/{n}.png" alt="{a} logo" loading="lazy">' for n,a in ns)+'</div>'
 
 # ---------------- organisations ----------------
-O=head('Communication for NGOs & donor-funded projects — GESI, NVC, Do No Harm | OK Studio','Websites, video, campaigns and reports for NGOs and donor-funded projects. GESI, non-violent communication, Do No Harm, safeguarding and donor visibility rules built into every project.','for-organizations','for-organizations')+hdr('o')
+O=head(('Communication for NGOs & donor-funded projects — GESI, NVC, Do No Harm | OK Studio','Комунікація для ГО та донорських проєктів — GESI, ННК, Do No Harm | OK Studio'),('Websites, video, campaigns and reports for NGOs and donor-funded projects. GESI, non-violent communication, Do No Harm, safeguarding and donor visibility rules built into every project.','Сайти, відео, кампанії та звіти для ГО й донорських проєктів. GESI, ненасильницька комунікація, Do No Harm, safeguarding і правила видимості донорів — у кожному проєкті.'),'for-organizations','for-organizations')+hdr('o')
 O+=f'''<main><section class="hero"><div class="wrap"><span class="mono" style="color:var(--accent)">{L("For NGOs, foundations and donor-funded projects","Для ГО, фондів і проєктів з донорським фінансуванням")}</span>
 <h1>{L("Communication that meets donor standards <em>and moves people</em>","Комунікація, що відповідає стандартам донорів <em>і рухає людей</em>")}</h1>
 <p>{L("For 10+ years we have worked inside the sector: with USAID, UNDP, the EU, UN Women, the UK and Canada. We know how a visibility plan, a consent form and a donor review work, so you get results without risks for people or your reputation.","Понад 10 років ми працюємо всередині сектору: з USAID, ПРООН, ЄС, ООН Жінки, Великою Британією та Канадою. Ми знаємо, як працюють план видимості, форма згоди й погодження з донором, тож ви отримуєте результат без ризиків для людей і репутації.")}</p>
@@ -103,7 +105,7 @@ O+=sec(L('Partners and donors of our projects','Партнери та донор
 O+=f'''<section class="final"><div class="wrap"><h2>{L("Tell us about your programme","Розкажіть про вашу програму")}</h2><a class="btn a" href="/#contact">{L("Discuss a project","Обговорити проєкт")} →</a></div></section></main>'''+FOOT
 
 # ---------------- business ----------------
-B=head('Design that sells — websites, brand and ads for business | OK Studio','Conversion-focused websites, e-commerce, brand and ad creatives. We start from your sales numbers: analytics, UX, speed and content that turn visitors into customers.','for-business','for-business')+hdr('b')
+B=head(('Design that sells — websites, brand and ads for business | OK Studio','Дизайн, що продає — сайти, бренд і реклама для бізнесу | OK Studio'),('Conversion-focused websites, e-commerce, brand and ad creatives. We start from your sales numbers: analytics, UX, speed and content that turn visitors into customers.','Сайти й інтернет-магазини, бренд і рекламні креативи з фокусом на конверсію. Починаємо з ваших продажів: аналітика, UX, швидкість і контент, що перетворюють відвідувачів на клієнтів.'),'for-business','for-business')+hdr('b')
 B+=f'''<main><section class="hero"><div class="wrap"><span class="mono" style="color:var(--accent)">{L("For business","Для бізнесу")}</span>
 <h1>{L("Design that <em>sells</em>","Дизайн, що <em>продає</em>")}</h1>
 <p>{L("We start from your numbers, not from a mood board: leads, conversion, average order and cost per customer. Then we build a brand, a site and content that move those numbers.","Ми починаємо з ваших цифр, а не з мудборду: заявки, конверсія, середній чек і вартість клієнта. Потім будуємо бренд, сайт і контент, які рухають ці цифри.")}</p>
@@ -133,7 +135,17 @@ B+=sec(L('How we work','Як ми працюємо'),L('Short loops, visible pro
  (L('Optimise','Оптимізація'),L('Tests and improvements on real data.','Тести й покращення на реальних даних.'))]))
 B+=sec(L('Selected work for business','Вибрані роботи для бізнесу'),L('E-commerce, energy, real estate, export.','E-commerce, енергетика, нерухомість, експорт.'),cases(['marketplace-nda','kness','dom-ria','ua-export','3d-motion','setup-platform']),'cases')
 B+=f'''<section class="final"><div class="wrap"><h2>{L("Let’s grow your sales","Давайте зростимо ваші продажі")}</h2><a class="btn a" href="/#contact">{L("Get a quote","Отримати розрахунок")} →</a></div></section></main>'''+FOOT
+import re
+def render(h,lg,slug):
+    h=re.sub('(.*?)(.*?)',lambda m:m.group(1) if lg=='en' else m.group(2),h,flags=re.S)
+    assert not re.search('[-]',h), 'nested L()'
+    if lg=='uk':
+        h=re.sub(r'href="/(#|for-|work/|")',lambda m:'href="/ua/'+('' if m.group(1)=='"' else m.group(1))+('"' if m.group(1)=='"' else ''),h)
+    h=h.replace('',lg).replace('','/ua' if lg=='uk' else '').replace('',slug).replace('','on' if lg=='en' else '').replace('','on' if lg=='uk' else '')
+    return h
 for slug,h in (('for-organizations',O),('for-business',B)):
-    os.makedirs(slug,exist_ok=True); open(f'{slug}/index.html','w',encoding='utf-8').write(h)
+    for lg in ('en','uk'):
+        d=('ua/' if lg=='uk' else '')+slug; os.makedirs(d,exist_ok=True)
+        open(f'{d}/index.html','w',encoding='utf-8').write(render(h,lg,slug))
 open('assets/og/favicon.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0c0c0d"/><path d="M8 32 Q32 -6 56 32 Q32 70 8 32Z" fill="none" stroke="#efebe4" stroke-width="6" stroke-linejoin="round"/><circle cx="35" cy="32" r="10" fill="#ff4b2b"/></svg>')
 print('pages ok')
